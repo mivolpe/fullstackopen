@@ -1,35 +1,36 @@
 const Course = ({course}) => {
 
-    const Header = (course) => <h1>{course.course}</h1>
+    const Header = (props) => <h1>{props.course}</h1>
 
-    const Content = (course) => (
+    const Content = (props) => (
     <div>
-        {course.parts.map(part => (
+        {props.parts.map(part => (
             <Part key={part.id} part={part} />
         ))}
     </div>
     )
 
-    const Part = (course) => (
+    const Part = (props) => (
     <p>
-        {course.part.name} {course.part.exercises}
+        {props.part.name} {props.part.exercises}
     </p>
     )
 
-    const Total = (course) => <p>Number of exercises {course.total}</p>
+    const Total = (props) => {
+        let total = props.parts.reduce((acc, curr) => acc + curr.exercises, 0)
+        return (
+            <b>
+                Total of {total} exercises 
+            </b>
+        )
+    }
 
 
      return (
         <div>
         <Header course={course.name} />
         <Content parts={course.parts} />
-        <Total
-            total={
-            course.parts[0].exercises +
-            course.parts[1].exercises +
-            course.parts[2].exercises
-            }
-        />
+        <Total parts={course.parts}/>
         </div>
     )
 }
