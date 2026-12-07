@@ -1,4 +1,4 @@
-const Persons = ({ persons, filter }) => {
+const Persons = ({ persons, filter, onDelete }) => {
   const personsToShow = persons.filter(person =>
     person.name.toLowerCase().includes(filter.toLowerCase())
   )
@@ -6,7 +6,7 @@ const Persons = ({ persons, filter }) => {
   return (
     <div>
       {personsToShow.map(person => (
-        <div key={person.id}>{person.name} {person.number}</div>
+        <div key={person.id}>{person.name} {person.number} <button onClick={() => onDelete(person.id)}>delete</button></div>
       ))}
     </div>
   )

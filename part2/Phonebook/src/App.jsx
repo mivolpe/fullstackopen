@@ -57,6 +57,18 @@ const App = () => {
     setFilter(event.target.value)
   }
 
+  const handleDelete = (id) => {
+    const person = persons.find(person => person.id === id)
+    if(window.confirm(`Delete ${person.name} ?`)){
+      personService.remove(id).then(() =>{
+        setPersons(persons.filter(person => person.id !== id))
+      })
+      .catch(e => {
+        console.log(e);
+      })
+    }
+  }
+
   return (
     <div>
       <h2>Phonebook</h2>
@@ -70,7 +82,7 @@ const App = () => {
         onNumberChange={handleNumberChange}
       />
       <h2>Numbers</h2>
-      <Persons persons={persons} filter={filter} />
+      <Persons persons={persons} filter={filter} onDelete={handleDelete} />
     </div>
   )
 }
