@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import Filter from './components/Filter'
 import PersonForm from './components/PersonForm'
 import Persons from './components/Persons'
-import axios from 'axios'
+import personService from './services/PersonService'
 
 const App = () => {
   const [persons, setPersons] = useState([]) 
@@ -11,8 +11,11 @@ const App = () => {
   const [filter, setFilter] = useState('')
 
   useEffect (() => {
-    axios.get('http://localhost:3001/persons').then(response =>{
-      setPersons(response.data)
+    personService.getAll().then(response => {
+      setPersons(response)
+    })
+    .catch(e => {
+      console.log(e);
     })
   },[])
 
@@ -23,6 +26,7 @@ const App = () => {
 
     if(personExist){
       alert(`${newName} is already added to phonebook`)
+
     } else {
 
       const personObject = {
@@ -30,9 +34,14 @@ const App = () => {
         number: newNumber
       }
 
-      setPersons(persons.concat(personObject))
-      setNewName('')
-      setNewNumber('')
+      personService.create(personObject).then(returnedPerson => {
+        setPersons(persons.concat(returnedPerson))
+        setNewName('')
+        setNewNumber('')
+      })
+      .catch(e => {
+        console.log(e);
+      })
     }
   }
 
