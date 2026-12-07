@@ -3,12 +3,14 @@ import Filter from './components/Filter'
 import PersonForm from './components/PersonForm'
 import Persons from './components/Persons'
 import personService from './services/PersonService'
+import Notification from './components/Notification'
 
 const App = () => {
   const [persons, setPersons] = useState([]) 
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
+  const [newNotification, setNewNotification] = useState(null)
 
   useEffect (() => {
     personService.getAll().then(response => {
@@ -18,6 +20,13 @@ const App = () => {
       console.log(e);
     })
   },[])
+
+  const notify = (message, type = 'success') => {
+    setNewNotification({ message, type })
+    setTimeout(() => {
+      setNewNotification(null)
+    }, 5000)
+  }
 
   const addPerson = (event) => {
     event.preventDefault()
@@ -30,9 +39,12 @@ const App = () => {
           setPersons(persons.map(person => person.id === personExist.id ? returnedPerson : person))
           setNewName('')
           setNewNumber('')
+          notify(`Modified ${personExist.name}`)
         })
         .catch(e =>{
           console.log(e);
+          notify(`Information of ${personExist.name} has already been removed from server`, 'error')
+          setPersons(persons.filter(p => p.id !== personExist.id))
         })
       }
 
@@ -47,6 +59,7 @@ const App = () => {
         setPersons(persons.concat(returnedPerson))
         setNewName('')
         setNewNumber('')
+        notify(`Added ${personObject.name}`)
       })
       .catch(e => {
         console.log(e);
@@ -71,9 +84,12 @@ const App = () => {
     if(window.confirm(`Delete ${person.name} ?`)){
       personService.remove(id).then(() =>{
         setPersons(persons.filter(person => person.id !== id))
+        notify(`Deleted ${person.name}`)
       })
       .catch(e => {
         console.log(e);
+        notify(`Information of ${person.name} has already been removed from server`, 'error')
+        setPersons(persons.filter(p => p.id !== person.id))
       })
     }
   }
@@ -81,6 +97,7 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification notification={newNotification} />
       <Filter value={filter} onChange={handleFilterChange} />
       <h2>add a new</h2>
       <PersonForm
