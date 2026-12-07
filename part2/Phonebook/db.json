@@ -3,7 +3,8 @@
     {
       "name": "Arto Hellas",
       "number": "040-123456",
-      "id": "1"
+      "id": "1",
+      "phone": "555 555 555"
     },
     {
       "name": "Ada Lovelace",

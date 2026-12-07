@@ -25,7 +25,16 @@ const App = () => {
     const personExist = persons.find(person => person.name === newName)
 
     if(personExist){
-      alert(`${newName} is already added to phonebook`)
+      if(window.confirm(`${newName} is already added to phonebook, replace the old number with the new one ?`)){
+        personService.update(personExist.id, {...personExist, number: newNumber}).then(returnedPerson =>{
+          setPersons(persons.map(person => person.id === personExist.id ? returnedPerson : person))
+          setNewName('')
+          setNewNumber('')
+        })
+        .catch(e =>{
+          console.log(e);
+        })
+      }
 
     } else {
 
