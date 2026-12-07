@@ -6,7 +6,7 @@ const Persons = ({ persons, filter }) => {
   return (
     <div>
       {personsToShow.map(person => (
-        <div key={person.name}>{person.name} {person.phone}</div>
+        <div key={person.name}>{person.name} {person.number}</div>
       ))}
     </div>
   )

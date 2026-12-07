@@ -1,15 +1,20 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Filter from './components/Filter'
 import PersonForm from './components/PersonForm'
 import Persons from './components/Persons'
+import axios from 'axios'
 
 const App = () => {
-  const [persons, setPersons] = useState([
-    { name: 'Arto Hellas', phone: "040-1234567" }
-  ]) 
+  const [persons, setPersons] = useState([]) 
   const [newName, setNewName] = useState('')
-  const [newPhone, setNewPhone] = useState('')
+  const [newNumber, setNewNumber] = useState('')
   const [filter, setFilter] = useState('')
+
+  useEffect (() => {
+    axios.get('http://localhost:3001/persons').then(response =>{
+      setPersons(response.data)
+    })
+  },[])
 
   const addPerson = (event) => {
     event.preventDefault()
@@ -22,11 +27,12 @@ const App = () => {
 
       const personObject = {
         name: newName,
-        phone: newPhone
+        number: newNumber
       }
 
       setPersons(persons.concat(personObject))
       setNewName('')
+      setNewNumber('')
     }
   }
 
@@ -34,8 +40,8 @@ const App = () => {
     setNewName(event.target.value)
   }
 
-  const handlePhoneChange = (event) => {
-    setNewPhone(event.target.value)
+  const handleNumberChange = (event) => {
+    setNewNumber(event.target.value)
   }
 
   const handleFilterChange = (event) => {
@@ -51,8 +57,8 @@ const App = () => {
         onSubmit={addPerson}
         newName={newName}
         onNameChange={handlePersonChange}
-        newPhone={newPhone}
-        onPhoneChange={handlePhoneChange}
+        newNumber={newNumber}
+        onNumberChange={handleNumberChange}
       />
       <h2>Numbers</h2>
       <Persons persons={persons} filter={filter} />
