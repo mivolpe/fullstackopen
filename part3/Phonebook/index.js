@@ -1,12 +1,21 @@
 const express = require('express')
 const app = express()
 
+app.use(express.json())
+
 let persons = [
   { id: "1", name: "Arto Hellas", number: "040-123456" },
   { id: "2", name: "Ada Lovelace", number: "39-44-5323523" },
   { id: "3", name: "Dan Abramov", number: "12-43-234345" },
   { id: "4", name: "Mary Poppendieck", number: "39-23-6423122" }
 ]
+
+const generateId = (array) => {
+  const maxId = array.length > 0
+    ? Math.max(...array.map(n => Number(n.id)))
+    : 0
+  return String(maxId + 1)
+}
 
 app.get('/api/persons', (request, response) => {
   response.json(persons)
@@ -20,6 +29,25 @@ app.get('/api/persons/:id', (request, response) => {
     } else {
         response.status(404).end()
     }
+})
+
+app.post('/api/persons', (request, response) => {
+    const person = request.body
+    console.log(person);
+
+    if (!person.name) {
+        return response.status(400).json({ error: 'name missing' })
+    }
+    if (!person.number) {
+        return response.status(400).json({ error: 'number missing' })
+    }
+    if (persons.find(p => p.name === person.name)) {
+        return response.status(400).json({ error: 'name must be unique' })
+    }
+
+    person.id = generateId(persons)
+    persons = persons.concat(person)
+    response.json(person)
 })
 
 app.delete('/api/persons/:id', (request, response) => {
