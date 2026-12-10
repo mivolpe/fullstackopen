@@ -1,7 +1,18 @@
 const express = require('express')
+const morgan = require('morgan')
+
 const app = express()
 
 app.use(express.json())
+
+morgan.token('body', (req, res) => {
+  if (req.method === 'POST' && req.body && Object.keys(req.body).length > 0) {
+    return JSON.stringify(req.body);
+  }
+  return '';
+});
+
+app.use(morgan(':method :url :status :response-time ms :body'));
 
 let persons = [
   { id: "1", name: "Arto Hellas", number: "040-123456" },
@@ -32,20 +43,23 @@ app.get('/api/persons/:id', (request, response) => {
 })
 
 app.post('/api/persons', (request, response) => {
-    const person = request.body
-    console.log(person);
+    const body = request.body
 
-    if (!person.name) {
+    if (!body.name) {
         return response.status(400).json({ error: 'name missing' })
     }
-    if (!person.number) {
+    if (!body.number) {
         return response.status(400).json({ error: 'number missing' })
     }
-    if (persons.find(p => p.name === person.name)) {
+    if (persons.find(p => p.name === body.name)) {
         return response.status(400).json({ error: 'name must be unique' })
     }
 
-    person.id = generateId(persons)
+    const person = {
+        id: generateId(persons),
+        name: body.name,
+        number: body.number
+    }
     persons = persons.concat(person)
     response.json(person)
 })
